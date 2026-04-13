@@ -1,6 +1,6 @@
 # Project Setup Instructions
 
-This repository currently does not have a shadcn/Tailwind/TypeScript project configured. Follow the steps below to set it up before using the `components/ui/testimonial.tsx` component.
+This repository currently does not have a shadcn/Tailwind/TypeScript project configured. Follow the steps below to set it up before using the components in `components/ui/` (e.g. `testimonial.tsx`, `shader-animation.tsx`).
 
 ## 1. Create a new project (Next.js example)
 
@@ -86,3 +86,91 @@ export default function Page() {
   return <Testimonial />;
 }
 ```
+
+## 6. Shader Animation component (`components/ui/shader-animation.tsx`)
+
+This component renders an animated GLSL shader using [three.js](https://threejs.org/).
+It is a client component (`"use client"`) and must be rendered on the client.
+
+### Install the required dependency
+
+```bash
+npm install three
+# optional: TypeScript types
+npm install -D @types/three
+```
+
+### Default paths
+
+After running `npx shadcn@latest init`, the relevant defaults from
+`components.json` are:
+
+- **UI components:** `@/components/ui` ← this component lives here
+- **Styles:** `@/app/globals.css` (Next.js) or `@/src/index.css` (Vite)
+
+The shader animation file has already been copied to
+`components/ui/shader-animation.tsx`. The demo preview is in
+`components/ui/shader-animation-demo.tsx`.
+
+### Why `/components/ui` matters
+
+See section **3. Why `components/ui` matters** above. In short:
+- shadcn's `components.json` alias `"ui": "@/components/ui"` targets this
+  exact folder, and the import `@/components/ui/shader-animation` in the demo
+  will only resolve if the component is placed there.
+- Keeping design-system primitives isolated from app-level code prevents
+  accidental overwrite when re-running `shadcn add`.
+
+If you have not run `shadcn init` yet, at a minimum make sure your
+`tsconfig.json` has the `@/*` path alias pointing at the project root so that
+`@/components/ui/shader-animation` resolves correctly:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}
+```
+
+### Usage
+
+```tsx
+// app/page.tsx (Next.js) or any client-rendered page
+import DemoOne from "@/components/ui/shader-animation-demo";
+
+export default function Page() {
+  return <DemoOne />;
+}
+```
+
+Or use the primitive directly:
+
+```tsx
+import { ShaderAnimation } from "@/components/ui/shader-animation";
+
+export default function Page() {
+  return (
+    <div className="relative flex h-[650px] w-full flex-col items-center justify-center overflow-hidden rounded-xl border bg-blue-700">
+      <ShaderAnimation />
+      <span className="absolute pointer-events-none z-10 text-center text-7xl leading-none font-semibold tracking-tighter whitespace-pre-wrap text-white">
+        Shader Animation
+      </span>
+    </div>
+  );
+}
+```
+
+### Notes
+
+- `ShaderAnimation` uses `w-full h-screen`, so wrap it in a sized container
+  (like the demo does with `h-[650px]`) if you do not want it to fill the
+  viewport.
+- The component creates a `WebGLRenderer` and appends its canvas to the
+  container ref on mount, and disposes of GPU resources on unmount.
+- Because it touches `window` and WebGL, do not render it during SSR — in
+  Next.js App Router the `"use client"` directive is sufficient; in the Pages
+  Router, import it via `next/dynamic` with `{ ssr: false }`.
